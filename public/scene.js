@@ -72,14 +72,14 @@ function spiralAt(elapsed) {
 }
 
 const palette = {
-  rose:[.92,.42,.58], blush:[1,.66,.77],
-  champagne:[1,.81,.6], pearl:[1,.92,.86],
+  bronze:[.75,.48,.12], honey:[.93,.68,.22],
+  champagne:[1,.86,.49], pearl:[1,.95,.8],
   amber:[1,.55,.06], gold:[1,.78,.17], sunlight:[1,.92,.54]
 }
 function tint(band) {
   const pick = random()
   if (band) return pick<.6 ? palette.gold : pick<.82 ? palette.amber : palette.sunlight
-  return pick<.38 ? palette.rose : pick<.68 ? palette.blush : pick<.86 ? palette.champagne : palette.pearl
+  return pick<.38 ? palette.bronze : pick<.68 ? palette.honey : pick<.86 ? palette.champagne : palette.pearl
 }
 const spread = () => random() + random() + random() - 1.5
 function point(t, radius, angle, strength, band=false) {
@@ -101,7 +101,7 @@ function makeSpray() {
   tile.height = 110
   const brush = tile.getContext('2d')
   brush.lineCap = 'round'
-  const tones = ['#182021','#28342f','#402f39','#624554','#86636c','#ce9fa1']
+  const tones = ['#182021','#28342f','#393a27','#594d2c','#866d34','#d4a849']
   function line(x,y,X,Y,color,weight) {
     brush.strokeStyle = color
     brush.lineWidth = weight
@@ -120,7 +120,7 @@ function makeSpray() {
       const X = x+length*t*dx, Y = y+length*t*dy
       const shade = Math.min(5, Math.floor(random()**2*3 + t*1.7 + (sin(a)<0 ? .8 : 0)))
       line(X,Y,X+n*cos(a),Y+n*sin(a),tones[shade],sample(1,2.2))
-      if (random()<.085) line(X+n*cos(a)*.72,Y+n*sin(a)*.72,X+n*cos(a),Y+n*sin(a),'#ebc7bb',1.2)
+      if (random()<.085) line(X+n*cos(a)*.72,Y+n*sin(a)*.72,X+n*cos(a),Y+n*sin(a),'#ffda78',1.2)
     }
   }
   for (let i=0; i<12; i++) {
@@ -171,7 +171,7 @@ function drawFir(elapsed,rotation) {
       const size = (15+reach*.26+12*(1-b.t))*grown
       c.globalAlpha = grown*(.72-.13*dz)
       c.lineWidth = 1.4+reach*.01
-      c.strokeStyle = '#543644'
+      c.strokeStyle = '#504126'
       c.beginPath()
       c.moveTo(0,base)
       c.quadraticCurveTo(dx*reach*.6,base+fall*.85,dx*reach,base+fall)
@@ -210,7 +210,7 @@ function curve(a,b,c,d,t) {
   const s = 1-t
   return s*s*s*a + 3*s*s*t*b + 3*s*t*t*c + t*t*t*d
 }
-// The tree, spiral, and needles always share one angle. On release the
+// The star, spiral, and needles always share one angle. On release the
 // angular velocity converges to the idle speed, integrated in seconds.
 const idleSpeed = reduced ? 0 : .24
 const spin = elapsed => .5+idleSpeed*elapsed
@@ -287,37 +287,48 @@ function resetInteraction() {
   if (id!==undefined && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id)
 }
 
-// Sample the ten edges of a five-pointed star, with a dusting of light
-// inside. Keep the outline facing the viewer as the tree turns.
+// Mount the star face-on when the last branches settle. Each rim edge
+// joins two raised centers, making ten triangular facets on each side.
+const starMount = -spin(foliageStart+fallDuration)
 const corners = points(10, (_,i) => {
   const angle = i*PI/5
   const radius = i%2 ? 24 : 55
   return {x:radius*sin(angle), y:-radius*cos(angle)}
 })
-const star = points(2040, () => {
-  const edge = random()*corners.length
-  const i = Math.floor(edge), u = edge-i
+const star = points(2950, () => {
+  const i = Math.floor(random()*corners.length)
   const a = corners[i], b = corners[(i+1)%corners.length]
-  const fill = random()<.22 ? Math.sqrt(random()) : 1
-  const scatter = random()<.14 ? 13 : 4
-  const x = (a.x+(b.x-a.x)*u)*fill + scatter*spread()
-  const y = (a.y+(b.y-a.y)*u)*fill + scatter*spread()
+  // Concentrate light along the silhouette and five ridges on each face.
+  const pick = random()
+  const rim = pick<.48, ridge = !rim && pick<.72
+  const u = ridge ? i%2 : random()
+  const r = rim ? 1 : ridge ? random() : Math.sqrt(random())
+  const scatter = random()<.1 ? 11 : 3.5
+  const x = (a.x+(b.x-a.x)*u)*r + scatter*spread()
+  const y = (a.y+(b.y-a.y)*u)*r + scatter*spread()
+  const z = (random()<.5 ? -26 : 26)*(1-r) + scatter*spread()
   return {
-    x, y, t:Math.max(0,Math.min(1,(45-y)/100)), color:tint(true),
-    phase:random()*tau, speed:sample(1.3,3.8), strength:random()**3
+    x:x*cos(starMount)+z*sin(starMount), y, z:z*cos(starMount)-x*sin(starMount),
+    t:Math.max(0,Math.min(1,(45-y)/100)), color:tint(true),
+    phase:random()*tau, speed:sample(1.3,3.8), strength:random()**3,
+    intensity:rim ? 1 : ridge ? .8 : .47
   }
 })
-function drawStar(elapsed,progress) {
+function drawStar(elapsed,progress,ca,sa) {
   const age = elapsed-touchedAt
   const warmth = fade(age/.12)*(1-fade((age-.12)/.88))
   const pulse = reduced ? 1 : 1+.022*sin(elapsed*2.5)+.09*warmth
+  // Ease back the glow when the two sides overlap in profile.
+  const facing = Math.abs(ca*cos(starMount)-sa*sin(starMount))
+  const brightness = (.6+.4*facing)*(.85+.4*warmth)
   for (const p of star) {
     const show = fade((progress*1.24-p.t)/.24)
     if (!show) continue
-    const x = 450+pulse*p.x
-    const y = 75+pulse*p.y
+    const depth = p.z*ca-p.x*sa
+    const x = 450+pulse*(p.x*ca+p.z*sa)
+    const y = 75+pulse*(p.y-depth*.061)
     const shimmer = .7+.3*sin(elapsed*p.speed+p.phase)
-    const alpha = show*shimmer*(.85+.4*warmth)
+    const alpha = show*shimmer*brightness*p.intensity*(1-.013*depth)
     grain(x,y,alpha*(.94+1.6*p.strength),p.color)
     if (p.phase < 3) light(x,y,alpha*(.4+.48*warmth),palette.gold)
     if (p.strength > .95) {
@@ -390,7 +401,7 @@ function drawTree(elapsed,rotation) {
   const drop = blanket(elapsed)
   for (const group of [leaves, hem, ribbon]) {
     const band = group === ribbon
-    const glow = band ? palette.gold : palette.rose
+    const glow = band ? palette.gold : palette.bronze
     const edge = group === hem
     if (!band && !drop) continue
     for (let i=0; i<group.length; i++) {
@@ -433,7 +444,7 @@ function drawTree(elapsed,rotation) {
     }
   }
   const show = Math.min(1,(elapsed-duration)/starDuration)
-  if (show>0) drawStar(elapsed,show)
+  if (show>0) drawStar(elapsed,show,ca,sa)
   g.putImageData(grains,0,0)
   fog.putImageData(halo,0,0)
   g.globalCompositeOperation = 'lighter'

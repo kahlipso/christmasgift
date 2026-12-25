@@ -33,7 +33,7 @@ function createNight(duration,fade) {
   }
   const silver = glow('#acccff',true), honey = glow('#ffcca6',true)
   const indigo = glow('#435888'), lilac = glow('#a5678d')
-  const flurry = glow('#e6edff'), rose = glow('#ff92ad'), gold = glow('#ffce45')
+  const flurry = glow('#e6edff'), gold = glow('#ffce45')
 
   // Paint the folds once. Overlapping rays brighten the places where the
   // curtain doubles back. The two layers drift independently in the sky.
@@ -217,7 +217,7 @@ function createNight(duration,fade) {
       ctx.fillStyle = '#fff5eb'
       ctx.fillRect(x-r/2,y-r/2,r,r)
     }
-    paint(ctx,rose,cx,top+480*scale,510*scale,rise*.067)
+    paint(ctx,gold,cx,top+480*scale,510*scale,rise*.067)
     paint(ctx,gold,cx,top+75*scale,112*scale,fade((elapsed-duration)/.85)*(.145+.022*Math.sin(t*2.5)))
     ctx.restore()
   }
