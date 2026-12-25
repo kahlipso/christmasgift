@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>圣诞快乐</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none;color-scheme:dark}
+canvas{position:absolute;touch-action:pinch-zoom;inset:0;width:100%;height:100%;background:#000}
+main svg{position:absolute;visibility:hidden;pointer-events:none;width:1px;height:1px}
+/* Give Safari a solid color to extend behind the translucent toolbar. */
+body::before,body::after{z-index:1;content:"";position:fixed;left:0;right:0;background:#000;pointer-events:none}
+body::before{top:0;height:max(12px,env(safe-area-inset-top))}
+body::after{bottom:0;height:max(12px,env(safe-area-inset-bottom))}
+aside{position:fixed;z-index:2;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}
+button{background:none;border:0;color:inherit;opacity:.72;width:44px;height:44px;cursor:pointer}
+button:hover,button:focus-visible{opacity:1}
+aside button{touch-action:manipulation}
+aside button svg{pointer-events:none;width:20px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+#gift{position:fixed;inset:0;display:grid;place-items:center;z-index:2;pointer-events:none}
+#gift[hidden]{display:none}
+#openGift{display:flex;flex-direction:column;align-items:center;justify-content:center;width:auto;height:auto;padding:0;pointer-events:auto;opacity:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#openGift:disabled{cursor:wait}
+#openGift:focus-visible{outline:1px solid #ebc5ae;outline-offset:8px;border-radius:16px}
+#parcel{width:min(76vw,46vh,390px);height:auto;overflow:visible;stroke:none;fill:initial;animation:float 5s ease-in-out infinite}
+#invitation{display:flex;align-items:center;justify-content:center;gap:1em;min-height:48px;color:#ffead9;font:clamp(18px,2.6vmin,25px)/1.4 "Kaiti SC",KaiTi,"Songti SC",SimSun,serif;letter-spacing:.24em;white-space:nowrap;text-shadow:0 0 16px #ffac9388}
+#invitation::before,#invitation::after{content:"";width:1.65em;height:1px;background:linear-gradient(90deg,transparent,#f7ba91)}
+#invitation::after{transform:rotate(180deg);margin-left:-.24em}
+#openGift:disabled #invitation{opacity:.6}
+#gift.opening #openGift{pointer-events:none}
+#gift.opening #parcel{animation-play-state:paused}
+@keyframes float{50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){#parcel{animation:none}}
+</style>
+
+<main aria-label="圣诞快乐">
+<canvas aria-hidden="true"></canvas>
+<!-- Each direct group is written in order. See README for replacing the paths. -->
+<svg id="handwriting" viewBox="0 0 460 295" aria-hidden="true">
+<g data-line="wish" transform="translate(21 115) rotate(-3) skewX(-6)">
+  <path d="M20 18Q43 15 69 9Q54 39 9 53 M24 23Q48 40 89 46 M47 45Q50 48 47 79 M23 63Q45 57 71 56 M8 87Q47 79 88 80"/>
+  <g transform="translate(109 4) rotate(-2)">
+    <path d="M12 11L22 21 M4 42L22 35L16 73L32 59 M32 27L47 22L35 45L48 40Q44 68 21 89 M31 59Q46 82 91 83"/>
+    <path d="M84 8Q73 17 54 23 M70 19L67 62 M69 39L87 35 M55 38L52 67Q67 61 90 60"/>
+  </g>
+  <g transform="translate(218 -2) rotate(2)">
+    <path d="M11 34L5 51 M22 9Q25 15 19 89 M30 29L38 38 M40 31Q62 24 76 25L72 49 M33 55Q69 48 90 47"/>
+    <path d="M57 7Q60 12 57 37Q55 72 29 88 M57 53Q72 76 90 83"/>
+  </g>
+  <g transform="translate(328 2)">
+    <path d="M73 7Q55 17 24 20L14 48Q43 40 85 39 M49 27L46 81Q46 91 30 79 M27 58Q20 70 5 77 M65 57Q77 62 87 74"/>
+  </g>
+</g>
+</svg>
+</main>
+<section id="gift" aria-label="圣诞礼物">
+  <button id="openGift" disabled>
+    <svg id="parcel" viewBox="0 0 440 410" aria-hidden="true">
+      <defs>
+        <linearGradient id="paper" x2=".92" y2=".48">
+          <stop stop-color="#ad455f"/><stop offset=".36" stop-color="#812942"/><stop offset=".85" stop-color="#691e36"/><stop offset="1" stop-color="#9f3a58"/>
+        </linearGradient>
+        <linearGradient id="side" x2=".98" y2=".22">
+          <stop stop-color="#5d172d"/><stop offset=".72" stop-color="#390f20"/><stop offset="1" stop-color="#631d37"/>
+        </linearGradient>
+        <linearGradient id="top" x2=".25" y2="1">
+          <stop stop-color="#862b49"/><stop offset="1" stop-color="#c65c72"/>
+        </linearGradient>
+        <linearGradient id="silk" x2="1" y2=".18">
+          <stop stop-color="#c47468"/><stop offset=".08" stop-color="#ffd4bd"/><stop offset=".34" stop-color="#fff1d4"/><stop offset=".78" stop-color="#f5b9a2"/><stop offset="1" stop-color="#ab5351"/>
+        </linearGradient>
+        <linearGradient id="rose" x2=".19" y2=".95">
+          <stop stop-color="#ffdec2"/><stop offset=".25" stop-color="#ffecd7"/><stop offset=".53" stop-color="#df887e"/><stop offset=".76" stop-color="#bf5c60"/><stop offset="1" stop-color="#ffc1a5"/>
+        </linearGradient>
+        <linearGradient id="fold" x2=".1" y2="1">
+          <stop stop-color="#782335"/><stop offset=".48" stop-color="#ac484e"/><stop offset="1" stop-color="#ffbb9c"/>
+        </linearGradient>
+        <radialGradient id="inside">
+          <stop stop-color="#fff5df"/><stop offset=".6" stop-color="#febfae"/><stop offset="1" stop-color="#9a4152"/>
+        </radialGradient>
+        <radialGradient id="glimmer">
+          <stop stop-color="#fff6eb"/><stop offset=".17" stop-color="#ffcfb7" stop-opacity=".83"/><stop offset=".58" stop-color="#ff8ca5" stop-opacity=".26"/><stop offset="1" stop-color="#ff7e9d" stop-opacity="0"/>
+        </radialGradient>
+        <path id="foil" d="M0 -6 Q.6 -.8 4 0 Q.6 .6 0 6 Q-.6 .6 -4 0 Q-.6 -.8 0 -6"/>
+        <pattern id="stars" width="67" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(12)" fill="#ffd4ac">
+          <use href="#foil" x="17" y="16"/><use href="#foil" transform="translate(49 39) scale(.67)"/>
+          <circle cx="34" cy="25" r=".9"/><circle cx="59" cy="10" r="1.25"/><circle cx="10" cy="48" r=".9"/>
+        </pattern>
+        <g id="bowLoop" stroke-linejoin="round">
+          <path fill="url(#fold)" d="M217 136C176 121 133 63 113 89C90 128 157 145 217 149Z"/>
+          <path fill="url(#silk)" stroke="#ffdbc1" stroke-width=".8" d="M215 143C165 122 131 62 110 98C117 75 137 48 161 62C184 75 203 109 215 136Z"/>
+          <path fill="url(#rose)" d="M110 98C106 120 168 126 211 136L217 151C161 145 100 137 110 98Z"/>
+          <path fill="none" stroke="#fff2cd" stroke-width="1.4" d="M113 113Q127 132 208 141M122 78C158 38 188 111 207 127"/>
+          <path fill="none" stroke="#9b3a43" stroke-width="1.5" d="M153 74Q186 98 209 136M172 138L208 143" opacity=".52"/>
+        </g>
+      </defs>
+      <g id="base">
+        <path id="interior" fill="url(#inside)" stroke="#ffd6ac" stroke-width="3" d="M70 174L191 131L370 165L248 213Z"/>
+        <g id="frontPanel">
+          <path fill="url(#paper)" d="M70 174L248 213V354L70 313Z"/>
+          <path fill="url(#stars)" opacity=".78" d="M70 174L248 213V354L70 313Z"/>
+          <path fill="url(#silk)" d="M141 189L177 197V338L141 329Z"/>
+          <path fill="none" stroke="#fff1d2" opacity=".7" d="M144 190V330M174 196V337"/>
+          <path fill="#310517" opacity=".33" d="M70 174L248 213V236L70 194Z"/>
+        </g>
+        <g id="sidePanel">
+          <path fill="url(#side)" d="M248 213L370 165V303L248 354Z"/>
+          <path fill="url(#stars)" opacity=".46" d="M248 213L370 165V303L248 354Z"/>
+          <path fill="url(#rose)" d="M294 195L320 185V324L294 335Z"/>
+          <path fill="#310517" opacity=".36" d="M248 213L370 165V184L248 236Z"/>
+        </g>
+        <g id="tag">
+          <path d="M151 203Q147 223 128 234Q148 218 155 204" fill="none" stroke="#f4c699" stroke-width="1.6"/>
+          <g transform="translate(129 230) rotate(15) scale(1.09)">
+            <path fill="#430c21" opacity=".46" transform="translate(3 4)" d="M-19 11L-8 0H8L19 11V61H-19Z"/>
+            <path fill="#ffedd6" d="M-19 11L-8 0H8L19 11V61H-19Z"/>
+            <circle cy="7" r="3.1" fill="#832d3b" stroke="#ce976e"/>
+            <path fill="#872b43" d="M0 21L3.8 30.7L14 31.5L6.1 38.2L8.7 48L0 42.4L-8.7 48L-6.1 38.2L-14 31.5L-3.8 30.7Z"/>
+          </g>
+        </g>
+      </g>
+      <ellipse id="light" opacity="0" cx="220" cy="172" rx="196" ry="145" fill="url(#glimmer)"/>
+      <g id="lid">
+        <path fill="url(#top)" stroke="#e78793" stroke-width="1" d="M60 145L190 99L380 136L248 186Z"/>
+        <path fill="url(#paper)" d="M60 145L248 186V224L60 182Z"/>
+        <path fill="url(#side)" d="M248 186L380 136V172L248 224Z"/>
+        <path fill="none" stroke="#ffb5a2" stroke-width="1.7" opacity=".85" d="M60 145L248 186L380 136M248 186V224"/>
+        <path fill="none" stroke="#eda898" stroke-width="1" d="M60 178L248 220L380 168"/>
+        <path fill="url(#rose)" d="M135 161L269 114L305 121L174 170Z"/>
+        <path fill="url(#silk)" d="M135 161L174 170V208L135 199Z"/>
+        <path fill="url(#rose)" d="M115 126L143 116L323 157L294 169Z"/>
+        <path fill="url(#fold)" d="M294 169L323 157V196L294 207Z"/>
+        <g id="leftBow">
+          <path fill="url(#rose)" d="M218 139C184 128 134 126 106 157C90 175 85 203 57 207L80 212L75 228C115 212 106 174 135 156Q152 146 218 151Z"/>
+          <use href="#bowLoop"/>
+        </g>
+        <g id="rightBow">
+          <path fill="url(#silk)" d="M217 138Q275 120 323 151C347 168 331 195 373 212L350 213L351 228C311 213 326 172 302 162Q265 145 218 151Z"/>
+          <use href="#bowLoop" transform="translate(436 0) scale(-1 1) rotate(6 218 141)"/>
+        </g>
+        <g id="knot">
+          <path d="M202 132Q212 121 232 130L236 149Q226 161 204 153Z" fill="url(#silk)" stroke="#e8a58d"/>
+          <path d="M205 136Q221 142 231 134" fill="none" stroke="#fff1d8" opacity=".76"/>
+        </g>
+      </g>
+    </svg>
+    <span id="invitation" aria-live="polite">准备中…</span>
+  </button>
+</section>
+<aside hidden>
+<button hidden id="sound" aria-label="音乐" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 10l5 5m0-5-5 5"/></svg></button>
+<button id="replay" aria-label="重播"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+</aside>
+<script defer src="night.js"></script>
+<script defer src="lettering.js"></script>
+<script defer src="scene.js"></script>
+</html>
